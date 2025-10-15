@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+# PYTHON_ARGCOMPLETE_OK
+
+"""Runner script for Isaac Sim."""
+
+import argparse
+import argcomplete
+import subprocess
+import sys
+
+from argparse import RawTextHelpFormatter
+from pathlib import Path
+
+HOST_REPO_DIR = Path(__file__).parent
+HOST_DOCKER_DIR = HOST_REPO_DIR / "docker"
+
+SIM_SERVICE_NAME = "icar_workshop_isaac"
+
+
+def run_cmd(cmd, cwd=None):
+    try:
+        return subprocess.call(cmd, cwd=cwd, shell=True)
+    except KeyboardInterrupt:
+        sys.exit(0)
+
+
+def run_compose(service_name: str, env_vars=None):
+    env_vars = " ".join(env_vars) if env_vars else ""
+    compose_args = "--abort-on-container-exit --remove-orphans"
+    print(env_vars)
+    cmd = f"{env_vars} docker compose up {service_name} {compose_args}"
+    return run_cmd(cmd, HOST_DOCKER_DIR)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="""
+description:
+    icar_sim Script to run the simulation
+""",
+        epilog="""
+examples:
+  icar_sim run
+""",
+        formatter_class=RawTextHelpFormatter,
+    )
+
+    subparser = parser.add_subparsers()
+
+    build_parser = subparser.add_parser("build", description="Build the docker image")
+    build_parser.set_defaults(build=True)
+
+    run_parser = subparser.add_parser("run", description="Run the simulation")
+    run_parser.set_defaults(run=True)
+
+    # Run the Standard Simulation
+    run_parser.add_argument(
+        "--headless", action="store_true", help="Run in headless mode."
+    )
+    run_parser.add_argument(
+        "--build",
+        action="store_true",
+        help="Build the docker image before running.",
+    )
+    run_parser.add_argument(
+        "--stop",
+        action="store_true",
+        required=False,
+        help="Starts the simulation stopped",
+    )
+    run_parser.add_argument(
+        "--viewport",
+        type=str,
+        required=False,
+        choices=["local", "remote"],
+        default="local",
+        help="Run local or remote",
+    )
+
+    argcomplete.autocomplete(parser)
+    args = parser.parse_args()
+
+    #######
+    # Build
+    #######
+    if "build" in args and args.build:
+        cmd = f"docker compose build {SIM_SERVICE_NAME}"
+        run_cmd(cmd, HOST_DOCKER_DIR)
+
+    #####
+    # Run
+    #####
+    if "run" in args and args.run:
+        env_vars = []
+        if args.headless:
+            env_vars.append("HEADLESS=true")
+        if args.stop:
+            env_vars.append("START_STOPPED=true")
+
+        run_cmd("xhost +local:docker")
+
+        env_vars.extend(
+            [
+                f"VIEWPORT={args.viewport}",
+                "ENTRYPOINT=entrypoint.sh",
+            ]
+        )
+
+        run_compose(SIM_SERVICE_NAME, env_vars)
+
+        run_cmd("xhost -local:docker")
+
+
+if __name__ == "__main__":
+    main()
