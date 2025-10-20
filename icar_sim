@@ -63,18 +63,11 @@ examples:
         help="Build the docker image before running.",
     )
     run_parser.add_argument(
-        "--stop",
-        action="store_true",
-        required=False,
-        help="Starts the simulation stopped",
-    )
-    run_parser.add_argument(
-        "--viewport",
-        type=str,
-        required=False,
-        choices=["local", "remote"],
-        default="local",
-        help="Run local or remote",
+        "--count",
+        "-c",
+        type=int,
+        required=True,
+        help="Number of captures to take.",
     )
 
     argcomplete.autocomplete(parser)
@@ -91,20 +84,13 @@ examples:
     # Run
     #####
     if "run" in args and args.run:
-        env_vars = []
-        if args.headless:
-            env_vars.append("HEADLESS=true")
-        if args.stop:
-            env_vars.append("START_STOPPED=true")
+        env_vars = [
+            f"COUNT={args.count}",
+            "ENTRYPOINT=entrypoint.sh",
+            f"HEADLESS={'true' if args.headless else 'false'}",
+        ]
 
         run_cmd("xhost +local:docker")
-
-        env_vars.extend(
-            [
-                f"VIEWPORT={args.viewport}",
-                "ENTRYPOINT=entrypoint.sh",
-            ]
-        )
 
         run_compose(SIM_SERVICE_NAME, env_vars)
 
