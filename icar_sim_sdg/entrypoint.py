@@ -2,7 +2,11 @@ import os
 import carb
 import argparse
 from typing import Callable
+import pathlib
 
+
+ICAR_SIM_SDG_PATH = pathlib.Path(__file__).parent.parent.resolve()
+ASSETS_PATH = ICAR_SIM_SDG_PATH / "assets"
 
 class IcarSDGSimulation:
     def __init__(self, headless: bool):
@@ -19,14 +23,19 @@ class IcarSDGSimulation:
 
         return sim_app
 
-    def open_stage(self, stage_path: str) -> None:
+    def open_stage(self, stage_name: str) -> None:
         import isaacsim.core.utils.stage as stage_utils
 
-        if not os.path.exists(stage_path):
-            raise FileNotFoundError(f"Stage path does not exist: {stage_path}")
+        stage_paths = list(ASSETS_PATH.glob(f"{stage_name}/{stage_name}.usd*"))
 
-        if not stage_utils.open_stage(stage_path):
-            raise AttributeError(f"Could not open stage at path: {stage_path}")
+        if not stage_paths:
+            raise FileNotFoundError(f"Stage path does not exist")
+
+        if len(stage_paths) > 1:
+            raise FileNotFoundError(f"Found more than one candidate to open stage {stage_name}")
+
+        if not stage_utils.open_stage(str(stage_paths[0])):
+            raise AttributeError(f"Could not open stage at path: {stage_paths[0]}")
 
     def run(
         self,
@@ -35,7 +44,7 @@ class IcarSDGSimulation:
         randomization_delegate: Callable[[], None] = None,
     ):
         for frame_number in range(count):
-            carb.log_info(f"Simulation step {frame_number + 1}/{count}")
+            carb.log_error(f"Simulation step {frame_number + 1}/{count}")
             if randomization_delegate:
                 randomization_delegate()
 
@@ -62,8 +71,15 @@ if __name__ == "__main__":
         default=1,
         help="Number of simulation steps to run.",
     )
+    parser.add_argument(
+        "--environment",
+        choices=["simple_room"],
+        default="simple_room",
+        help="Select the simulation environment.",
+    )
     args = parser.parse_args()
 
     simulation = IcarSDGSimulation(headless=args.headless)
+    simulation.open_stage(args.environment)
     simulation.run(count=args.count)
     simulation.close()
