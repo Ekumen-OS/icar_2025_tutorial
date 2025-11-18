@@ -79,6 +79,9 @@ examples:
     run_parser.add_argument(
         "--keepalive", action="store_true", help="Keep the simulation running after completion."
     )
+    run_parser.add_argument(
+        "--cosmos", action="store_true", help="Attach CosmosWriter for additional data output."
+    )
 
     argcomplete.autocomplete(parser)
     args = parser.parse_args()
@@ -104,6 +107,7 @@ examples:
             "ENTRYPOINT=entrypoint.sh",
             f"HEADLESS={'true' if args.headless else 'false'}",
             f"KEEPALIVE={'true' if args.keepalive else 'false'}",
+            f"COSMOS={'true' if args.cosmos else 'false'}",
         ]
 
         run_cmd("xhost +local:docker")
