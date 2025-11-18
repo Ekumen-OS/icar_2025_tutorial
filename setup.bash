@@ -15,4 +15,4 @@ if [[ $PATH != *"${WORKSPACE_SOFTWARE_ROOT}/:"* ]]; then
     export PATH="${WORKSPACE_SOFTWARE_ROOT}/:${PATH}"
 fi
 
-eval "$(register-python-argcomplete3 icar_sim)"
+eval "$(register-python-argcomplete icar_sim)"

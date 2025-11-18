@@ -86,6 +86,12 @@ if __name__ == "__main__":
         default="simple_room",
         help="Select the simulation environment.",
     )
+    parser.add_argument(
+        "--keepalive",
+        action="store_true",
+        default=False,
+        help="Keep the simulation running after completion.",
+    )
     args = parser.parse_args()
 
 
@@ -116,4 +122,13 @@ if __name__ == "__main__":
         capture_delegate=lambda: step(writer),
         randomization_delegate=randomizer.randomize,
     )
+    
+    if args.keepalive:
+        carb.log_info("Keepalive mode enabled - simulation will run indefinitely. Press Ctrl+C to stop.")
+        try:
+            while True:
+                simulation.sim_app.update()
+        except KeyboardInterrupt:
+            carb.log_info("Simulation stopped by user.")
+    
     simulation.close()

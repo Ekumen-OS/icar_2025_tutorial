@@ -76,6 +76,9 @@ examples:
         required=True,
         help="Number of captures to take.",
     )
+    run_parser.add_argument(
+        "--keepalive", action="store_true", help="Keep the simulation running after completion."
+    )
 
     argcomplete.autocomplete(parser)
     args = parser.parse_args()
@@ -100,6 +103,7 @@ examples:
             f"COUNT={args.count}",
             "ENTRYPOINT=entrypoint.sh",
             f"HEADLESS={'true' if args.headless else 'false'}",
+            f"KEEPALIVE={'true' if args.keepalive else 'false'}",
         ]
 
         run_cmd("xhost +local:docker")
