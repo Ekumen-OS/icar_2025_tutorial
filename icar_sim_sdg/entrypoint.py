@@ -2,6 +2,7 @@ import os
 import carb
 import argparse
 from typing import Callable
+from datetime import datetime
 import pathlib
 
 
@@ -86,6 +87,18 @@ if __name__ == "__main__":
         default="simple_room",
         help="Select the simulation environment.",
     )
+    parser.add_argument(
+        "--keepalive",
+        action="store_true",
+        default=False,
+        help="Keep the simulation running after completion.",
+    )
+    parser.add_argument(
+        "--cosmos",
+        action="store_true",
+        default=False,
+        help="Attach CosmosWriter for additional data output.",
+    )
     args = parser.parse_args()
 
 
@@ -98,22 +111,53 @@ if __name__ == "__main__":
 
     randomizer = base_randomizer.Randomizer()
 
+    # Create a timestamped output folder like /output/2025-11-18_12-34-56
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    output_base_path = pathlib.Path("/output") / timestamp
+    output_base_path.mkdir(parents=True, exist_ok=True)
+    carb.log_info(f"Using output directory: {output_base_path}")
+
+    # Set up writers
+    writers = []
     rep.writers.WriterRegistry.register(BaseWriter)
     writer = rep.WriterRegistry.get("BaseWriter")
-    writer.initialize(output_dir="/output")
+    writer.initialize(output_dir=str(output_base_path / "base_writer"))
     writer.attach([randomizer.camera_rp], trigger=None)
+    writers.append(writer)
 
-    def step(writer) -> None:
+    # Conditionally attach CosmosWriter if --cosmos flag is provided
+    if args.cosmos:
+        # Enable script nodes
+        carb.settings.get_settings().set_bool("/app/omni.graph.scriptnode/opt_in", True)
+        backend = rep.backends.get("DiskBackend")
+
+        backend.initialize(output_dir=output_base_path / "cosmos_writer")
+        cosmos_writer = rep.writers.get("CosmosWriter")
+        cosmos_writer.initialize(backend=backend, use_instance_id=False)
+        cosmos_writer.attach([randomizer.camera_rp], trigger=None)
+        writers.append(cosmos_writer)
+
+    def step(writers) -> None:
         import omni.replicator.core as rep
 
         """Runs a complete step"""
-        writer.schedule_write()
+        for writer in writers:
+            writer.schedule_write()
         # Call step, this will make the writer receive the payloads
         rep.orchestrator.step(rt_subframes=4, pause_timeline=True)
 
     simulation.run(
         count=args.count,
-        capture_delegate=lambda: step(writer),
+        capture_delegate=lambda: step(writers),
         randomization_delegate=randomizer.randomize,
     )
+    
+    if args.keepalive:
+        carb.log_info("Keepalive mode enabled - simulation will run indefinitely. Press Ctrl+C to stop.")
+        try:
+            while True:
+                simulation.sim_app.update()
+        except KeyboardInterrupt:
+            carb.log_info("Simulation stopped by user.")
+    
     simulation.close()

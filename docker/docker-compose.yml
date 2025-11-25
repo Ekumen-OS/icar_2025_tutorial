@@ -21,6 +21,8 @@ services:
       # Simulation environment variables
       - COUNT=${COUNT}
       - HEADLESS=${HEADLESS:-""}
+      - KEEPALIVE=${KEEPALIVE:-""}
+      - COSMOS=${COSMOS:-""}
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - /tmp/.docker.xauth:/tmp/.docker.xauth
@@ -44,7 +46,7 @@ services:
     devices:
       - /dev/dri:/dev/dri
     runtime: nvidia
-    entrypoint: ["/home/ubuntu/ws/docker/entrypoint.sh"]
+    entrypoint: [ "/home/ubuntu/ws/docker/entrypoint.sh" ]
     deploy:
       resources:
         reservations:

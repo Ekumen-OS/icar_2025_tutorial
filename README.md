@@ -13,5 +13,17 @@ icar_sim build
 - Run Isaac Sim in the Docker container:
 
 ```sh
-icar_sim run
+icar_sim run --count 5 -o outputs
 ```
+
+### Available run command arguments:
+
+**Required:**
+- `--count`, `-c` `<NUMBER>`: Number of captures to take
+- `--output-path`, `-o` `<PATH>`: Output path for captured data
+
+**Optional:**
+- `--headless`: Run without GUI
+- `--build`: Build Docker image before running
+- `--keepalive`: Keep simulation running after completion
+- `--cosmos`: Attach CosmosWriter for additional data output
