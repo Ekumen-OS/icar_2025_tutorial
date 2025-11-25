@@ -63,6 +63,13 @@ examples:
         help="Build the docker image before running.",
     )
     run_parser.add_argument(
+        "--output-path",
+        "-o",
+        type=str,
+        required=True,
+        help="Output path to store the captures.",
+    )
+    run_parser.add_argument(
         "--count",
         "-c",
         type=int,
@@ -84,7 +91,12 @@ examples:
     # Run
     #####
     if "run" in args and args.run:
+        # Create output directory
+        output_dir = Path(args.output_path).absolute()
+        output_dir.mkdir(parents=True, exist_ok=True)
+
         env_vars = [
+            f"OUTPUT_PATH={str(output_dir)}",
             f"COUNT={args.count}",
             "ENTRYPOINT=entrypoint.sh",
             f"HEADLESS={'true' if args.headless else 'false'}",

@@ -19,6 +19,8 @@ RUN rm /apt-requirements.txt
 # Give the user passwordless sudo access
 RUN echo "$USER ALL=NOPASSWD: ALL" >> /etc/sudoers.d/$USER
 
+RUN mkdir -p /output
+
 USER $USER:$GROUP
 
 ENV USER_WS=/home/$USER/ws
@@ -32,7 +34,5 @@ RUN sudo chown -R $USER:$GROUP /isaac-sim/kit/exts/omni.gpu_foundation/cache/nv_
 #
 # Final setup of the workspace
 COPY --chown=root:root docker/entrypoint.sh $USER_WS/entrypoint.sh
-
-ENV WITHIN_DEV=1
 
 CMD ["/bin/bash"]

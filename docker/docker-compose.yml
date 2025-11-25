@@ -40,6 +40,7 @@ services:
       - ../logs:/isaac-sim/kit/logs/Kit/Isaac-Sim Python/5.0
       # Workspace directory
       - ..:/home/ubuntu/ws:rw
+      - ${OUTPUT_PATH}:/output:rw
     devices:
       - /dev/dri:/dev/dri
     runtime: nvidia

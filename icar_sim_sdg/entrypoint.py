@@ -8,6 +8,7 @@ import pathlib
 ICAR_SIM_SDG_PATH = pathlib.Path(__file__).parent.parent.resolve()
 ASSETS_PATH = ICAR_SIM_SDG_PATH / "assets"
 
+
 class IcarSDGSimulation:
     def __init__(self, headless: bool):
         self._sim_app = self.create_sim_app(headless=headless)
@@ -21,6 +22,12 @@ class IcarSDGSimulation:
 
         sim_app = SimulationApp({"headless": headless})
 
+        if headless:
+            from isaacsim.core.utils.viewports import destroy_all_viewports
+
+            # Destroy viewports as soon as simulation starts to gain performance
+            destroy_all_viewports(destroy_main_viewport=False)
+
         return sim_app
 
     def open_stage(self, stage_name: str) -> None:
@@ -32,7 +39,9 @@ class IcarSDGSimulation:
             raise FileNotFoundError(f"Stage path does not exist")
 
         if len(stage_paths) > 1:
-            raise FileNotFoundError(f"Found more than one candidate to open stage {stage_name}")
+            raise FileNotFoundError(
+                f"Found more than one candidate to open stage {stage_name}"
+            )
 
         if not stage_utils.open_stage(str(stage_paths[0])):
             raise AttributeError(f"Could not open stage at path: {stage_paths[0]}")
@@ -79,7 +88,32 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
 
+
     simulation = IcarSDGSimulation(headless=args.headless)
     simulation.open_stage(args.environment)
-    simulation.run(count=args.count)
+
+    from randomizers import base_randomizer
+    from writers.base_writer import BaseWriter
+    import omni.replicator.core as rep
+
+    randomizer = base_randomizer.Randomizer()
+
+    rep.writers.WriterRegistry.register(BaseWriter)
+    writer = rep.WriterRegistry.get("BaseWriter")
+    writer.initialize(output_dir="/output")
+    writer.attach([randomizer.camera_rp], trigger=None)
+
+    def step(writer) -> None:
+        import omni.replicator.core as rep
+
+        """Runs a complete step"""
+        writer.schedule_write()
+        # Call step, this will make the writer receive the payloads
+        rep.orchestrator.step(rt_subframes=4, pause_timeline=True)
+
+    simulation.run(
+        count=args.count,
+        capture_delegate=lambda: step(writer),
+        randomization_delegate=randomizer.randomize,
+    )
     simulation.close()

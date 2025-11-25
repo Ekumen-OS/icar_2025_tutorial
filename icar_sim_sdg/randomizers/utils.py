@@ -1,0 +1,46 @@
+CAMERA_XFORM_PRIM_PATH = "/SDG/CameraXform"
+
+def create_camera(
+    camera_pose: tuple[float, float, float], look_at_pose: tuple[float, float, float]
+):
+    """
+    Creates a camera in the simulation environment at the specified position and orientation.
+    Args:
+        camera_pose (tuple[float, float, float]): The (x, y, z) coordinates for the camera's position.
+        look_at_pose (tuple[float, float, float]): The (x, y, z) coordinates for the point the camera should look at.
+    Returns:
+        tuple: A tuple containing the camera object and its prim path as a string.
+    """
+
+    import omni.replicator.core as rep
+    import isaacsim.core.utils.prims as prims_utils
+
+    CAMERA_NAME = "Camera"
+
+    # Create camera xform
+    prims_utils.create_prim(prim_path=CAMERA_XFORM_PRIM_PATH)
+    # Create camera
+    camera = rep.create.camera(
+        position=camera_pose,
+        look_at=look_at_pose,
+        parent=CAMERA_XFORM_PRIM_PATH,
+        name=CAMERA_NAME,
+    )
+    # Camera path is hardcoded by rep.create.camera
+    return camera, f"{CAMERA_XFORM_PRIM_PATH}/Camera_Xform/{CAMERA_NAME}"
+
+def get_camera_rp(camera_path: str, resolution: tuple[int, int]) -> "RenderProduct":
+    """
+    Creates a new render product for a specified camera path and resolution.
+    Args:
+        camera_path (str): The path to the camera in the scene.
+        resolution (tuple[int, int]): The desired resolution as a tuple (width, height).
+    Returns:
+        RenderProduct: The created render product object with texture updates disabled.
+    """
+
+    import omni.replicator.core as rep
+
+    camera_rp = rep.create.render_product(camera_path, resolution, force_new=True)
+    camera_rp.hydra_texture.set_updates_enabled(True)
+    return camera_rp
