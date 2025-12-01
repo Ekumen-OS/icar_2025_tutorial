@@ -1,4 +1,9 @@
+import yaml
+from functools import lru_cache
+
 CAMERA_XFORM_PRIM_PATH = "/SDG/CameraXform"
+# The configuration file is always mounted in the same path by docker compose
+CONFIG_FILEPATH = "/home/ubuntu/tmp_config/config.yaml"
 
 def create_camera(
     camera_pose: tuple[float, float, float], look_at_pose: tuple[float, float, float]
@@ -44,3 +49,14 @@ def get_camera_rp(camera_path: str, resolution: tuple[int, int]) -> "RenderProdu
     camera_rp = rep.create.render_product(camera_path, resolution, force_new=True)
     camera_rp.hydra_texture.set_updates_enabled(True)
     return camera_rp
+
+@lru_cache
+def get_config(namespace):
+    """Loads the configuration from the CONFIG_FILEPATH.
+
+    Returns:
+        dict: The configuration dictionary.
+    """
+    with open(CONFIG_FILEPATH, 'r') as f:
+        config = yaml.safe_load(f)
+    return config.get(namespace, {})

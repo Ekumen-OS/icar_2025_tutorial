@@ -13,8 +13,16 @@ from pathlib import Path
 
 HOST_REPO_DIR = Path(__file__).parent
 HOST_DOCKER_DIR = HOST_REPO_DIR / "docker"
+HOST_CONFIG_DIR = HOST_REPO_DIR / "config"
 
 SIM_SERVICE_NAME = "icar_workshop_isaac"
+
+
+def get_available_configs():
+    """Get list of available YAML config files in the config directory."""
+    if not HOST_CONFIG_DIR.exists():
+        return []
+    return [f.stem for f in HOST_CONFIG_DIR.glob("*.yaml")]
 
 
 def run_cmd(cmd, cwd=None):
@@ -82,6 +90,13 @@ examples:
     run_parser.add_argument(
         "--cosmos", action="store_true", help="Attach CosmosWriter for additional data output."
     )
+    run_parser.add_argument(
+        "--config",
+        type=str,
+        default="sample_config",
+        choices=get_available_configs(),
+        help="Configuration file to use (from config/ directory, without .yaml extension). Default: sample_config",
+    )
 
     argcomplete.autocomplete(parser)
     args = parser.parse_args()
@@ -90,7 +105,13 @@ examples:
     # Build
     #######
     if "build" in args and args.build:
-        cmd = f"docker compose build {SIM_SERVICE_NAME}"
+        # Set dummy config values for build
+        env_vars_build = [
+            "CONFIG_FILE=sample_config.yaml",
+            f"HOST_CONFIG_PATH={str(HOST_CONFIG_DIR / 'sample_config.yaml')}",
+        ]
+        env_vars_str = " ".join(env_vars_build)
+        cmd = f"{env_vars_str} docker compose build {SIM_SERVICE_NAME}"
         run_cmd(cmd, HOST_DOCKER_DIR)
 
     #####
@@ -109,6 +130,12 @@ examples:
             f"KEEPALIVE={'true' if args.keepalive else 'false'}",
             f"COSMOS={'true' if args.cosmos else 'false'}",
         ]
+
+        # Add config file (defaults to sample_config)
+        config_file = HOST_CONFIG_DIR / f"{args.config}.yaml"
+        env_vars.append(f"CONFIG_FILE={config_file.name}")
+        env_vars.append(f"HOST_CONFIG_PATH={str(config_file.absolute())}")
+        print(f"Using config file: {config_file.name}")
 
         run_cmd("xhost +local:docker")
 

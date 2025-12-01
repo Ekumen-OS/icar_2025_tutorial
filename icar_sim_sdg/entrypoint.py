@@ -4,7 +4,7 @@ import argparse
 from typing import Callable
 from datetime import datetime
 import pathlib
-
+import numpy as np
 
 ICAR_SIM_SDG_PATH = pathlib.Path(__file__).parent.parent.resolve()
 ASSETS_PATH = ICAR_SIM_SDG_PATH / "assets"
@@ -46,6 +46,8 @@ class IcarSDGSimulation:
 
         if not stage_utils.open_stage(str(stage_paths[0])):
             raise AttributeError(f"Could not open stage at path: {stage_paths[0]}")
+
+    # MARK: Run
 
     def run(
         self,
@@ -99,12 +101,18 @@ if __name__ == "__main__":
         default=False,
         help="Attach CosmosWriter for additional data output.",
     )
+
     args = parser.parse_args()
 
     simulation = IcarSDGSimulation(headless=args.headless)
     simulation.open_stage(args.environment)
 
-    from randomizers import base_randomizer
+    # Get table prim path to be used as look at target for the camera
+    import isaacsim.core.utils.prims as prims_utils
+
+    FOCUS_PRIM_PATH = "/Replicator/Cube_Xform/Cube"
+
+    from randomizers import base_randomizer, camera_randomizer, robot_randomizer
     from writers.base_writer import BaseWriter
     import omni.replicator.core as rep
 
@@ -115,18 +123,25 @@ if __name__ == "__main__":
 
     randomizer = base_randomizer.Randomizer()
 
+    cam_randomizer = camera_randomizer.CameraRandomizer()
+    robot_anim_randomizer = robot_randomizer.RobotRandomizer()
+
+    randomizer.add_randomizer(cam_randomizer)
+    randomizer.add_randomizer(robot_anim_randomizer)
+
     # Create a timestamped output folder like /output/2025-11-18_12-34-56
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     output_base_path = pathlib.Path("/output") / timestamp
     output_base_path.mkdir(parents=True, exist_ok=True)
     carb.log_info(f"Using output directory: {output_base_path}")
 
-    # Set up writers
+    # MARK: Set up writers
+
     writers = []
     rep.writers.WriterRegistry.register(BaseWriter)
     writer = rep.WriterRegistry.get("BaseWriter")
     writer.initialize(output_dir=str(output_base_path / "base_writer"))
-    writer.attach([randomizer.camera_rp], trigger=None)
+    writer.attach(randomizer.camera_rp, trigger=None)
     writers.append(writer)
 
     # Conditionally attach CosmosWriter if --cosmos flag is provided
@@ -141,6 +156,8 @@ if __name__ == "__main__":
         cosmos_writer.attach([randomizer.camera_rp], trigger=None)
         writers.append(cosmos_writer)
 
+    # MARK: Step
+
     def step(writers) -> None:
         import omni.replicator.core as rep
 
@@ -148,7 +165,7 @@ if __name__ == "__main__":
         for writer in writers:
             writer.schedule_write()
         # Call step, this will make the writer receive the payloads
-        rep.orchestrator.step(rt_subframes=4, pause_timeline=True)
+        rep.orchestrator.step(rt_subframes=4, delta_time=1.0 / 60.0)
 
     simulation.run(
         count=args.count,

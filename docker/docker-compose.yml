@@ -23,6 +23,7 @@ services:
       - HEADLESS=${HEADLESS:-""}
       - KEEPALIVE=${KEEPALIVE:-""}
       - COSMOS=${COSMOS:-""}
+      - CONFIG_FILE=${CONFIG_FILE:-""}
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - /tmp/.docker.xauth:/tmp/.docker.xauth
@@ -43,6 +44,8 @@ services:
       # Workspace directory
       - ..:/home/ubuntu/ws:rw
       - ${OUTPUT_PATH}:/output:rw
+      # Config file (conditional mount, will be empty if not set)
+      - ${HOST_CONFIG_PATH:-/dev/null}:/home/ubuntu/tmp_config/config.yaml:ro
     devices:
       - /dev/dri:/dev/dri
     runtime: nvidia
