@@ -12,7 +12,7 @@ class RobotRandomizer:
     def __init__(self) -> None:
         """Initialize the robot randomizer with animation and pose randomization."""
         # Spawn robot pick animation
-        self.robot = rep.create.from_usd(str(ROBOT_PATH))
+        self.robot = rep.create.from_usd(str(ROBOT_PATH), semantics={"class": "robot"})
 
         def randomize_robot_pose() -> None:
             """Randomize robot animation frame and rotation."""

@@ -158,10 +158,8 @@ if __name__ == "__main__":
 
     # Get table prim path to be used as look at target for the camera
 
-    FOCUS_PRIM_PATH = "/Replicator/Cube_Xform/Cube"
-
     import omni.replicator.core as rep
-    from randomizers import base_randomizer, camera_randomizer, robot_randomizer
+    from randomizers import base_randomizer, camera_randomizer, props_randomizer, robot_randomizer
     from writers.base_writer import BaseWriter
 
     # Disable capture on play and async rendering
@@ -173,11 +171,13 @@ if __name__ == "__main__":
 
     cam_randomizer = camera_randomizer.CameraRandomizer()
     robot_anim_randomizer = robot_randomizer.RobotRandomizer()
+    scene_props_randomizer = props_randomizer.PropsRandomizer()
 
     randomizer.add_randomizer(cam_randomizer)
     randomizer.add_randomizer(robot_anim_randomizer)
+    randomizer.add_randomizer(scene_props_randomizer)
 
-    # Create a timestamped output folder like /output/2025-11-18_12-34-56
+    # Create a timestamped output folder like /output/YYYY-MM-DD_HH-MM-SS
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     output_base_path = pathlib.Path("/output") / timestamp
     output_base_path.mkdir(parents=True, exist_ok=True)
@@ -189,8 +189,19 @@ if __name__ == "__main__":
     rep.writers.WriterRegistry.register(BaseWriter)
     writer = rep.WriterRegistry.get("BaseWriter")
     writer.initialize(output_dir=str(output_base_path / "base_writer"))
-    writer.attach(randomizer.camera_rp, trigger=None)
+    writer.attach(randomizer.get_render_products(), trigger=None)
     writers.append(writer)
+
+    vis_writer = rep.writers.get("DataVisualizationWriter")
+    vis_writer.initialize(
+        output_dir=str(output_base_path / "data_visualization_writer"),
+        bounding_box_2d_tight=True,
+        bounding_box_2d_tight_params={"background": "rgb"},
+        bounding_box_3d=True,
+        bounding_box_3d_params={"background": "rgb"},
+    )
+    vis_writer.attach(randomizer.get_render_products(), trigger=None)
+    writers.append(vis_writer)
 
     # Conditionally attach CosmosWriter if --cosmos flag is provided
     if args.cosmos:
@@ -201,7 +212,7 @@ if __name__ == "__main__":
         backend.initialize(output_dir=output_base_path / "cosmos_writer")
         cosmos_writer = rep.writers.get("CosmosWriter")
         cosmos_writer.initialize(backend=backend, use_instance_id=False)
-        cosmos_writer.attach([randomizer.camera_rp], trigger=None)
+        cosmos_writer.attach(randomizer.get_render_products(), trigger=None)
         writers.append(cosmos_writer)
 
     # MARK: Step

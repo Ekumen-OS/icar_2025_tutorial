@@ -14,7 +14,15 @@ class BaseWriter(BasicWriter):
             output_dir: Directory path where output files will be written.
 
         """
-        super().__init__(output_dir=output_dir, rgb=True)
+        super().__init__(
+            output_dir=output_dir,
+            rgb=True,
+            semantic_segmentation=True,
+            instance_segmentation=True,
+            distance_to_camera=True,
+            bounding_box_2d_tight=True,
+            bounding_box_3d=True,
+        )
 
     def write(self, data: dict[str, Any]) -> None:
         """Write the captured data to disk.
