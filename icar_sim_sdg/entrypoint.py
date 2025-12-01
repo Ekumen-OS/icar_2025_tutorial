@@ -187,7 +187,7 @@ if __name__ == "__main__":
     simulation.open_stage(args.environment)
 
     import omni.replicator.core as rep
-    from randomizers import base_randomizer, camera_randomizer, props_randomizer, robot_randomizer
+    from randomizers import base_randomizer, camera_randomizer, lights_randomizer, props_randomizer, robot_randomizer
     from writers.base_writer import BaseWriter
 
     # Disable capture on play and async rendering
@@ -200,10 +200,12 @@ if __name__ == "__main__":
     cam_randomizer = camera_randomizer.CameraRandomizer()
     robot_anim_randomizer = robot_randomizer.RobotRandomizer()
     scene_props_randomizer = props_randomizer.PropsRandomizer()
+    scene_lights_randomizer = lights_randomizer.LightsRandomizer()
 
     randomizer.add_randomizer(cam_randomizer)
     randomizer.add_randomizer(robot_anim_randomizer)
     randomizer.add_randomizer(scene_props_randomizer)
+    randomizer.add_randomizer(scene_lights_randomizer)
 
     # Create a timestamped output folder like /output/YYYY-MM-DD_HH-MM-SS
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")

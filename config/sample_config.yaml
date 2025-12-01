@@ -24,3 +24,10 @@ props:
     z: [0.0, 0.0]
   rotation_range:
     z: [0.0, 360.0]
+lights:
+  enable_lights_randomization: true
+  min_color: [0.0, 0.0, 0.0]
+  max_color: [1.0, 1.0, 1.0]
+  enable_color_randomization: true
+  min_exposure: 0.0
+  max_exposure: 1.
