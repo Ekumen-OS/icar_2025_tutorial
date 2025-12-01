@@ -1,24 +1,53 @@
-import os
-import carb
 import argparse
-from typing import Callable
-from datetime import datetime
 import pathlib
-import numpy as np
+from datetime import datetime
+from typing import TYPE_CHECKING, Any, Callable
+
+import carb
+
+if TYPE_CHECKING:
+    from isaacsim import SimulationApp
 
 ICAR_SIM_SDG_PATH = pathlib.Path(__file__).parent.parent.resolve()
 ASSETS_PATH = ICAR_SIM_SDG_PATH / "assets"
 
 
 class IcarSDGSimulation:
-    def __init__(self, headless: bool):
+    """Main simulation class for ICAR Synthetic Data Generation."""
+
+    def __init__(self, headless: bool) -> None:
+        """Initialize the simulation.
+
+        Args:
+        ----
+            headless: Whether to run in headless mode without GUI.
+
+        """
         self._sim_app = self.create_sim_app(headless=headless)
 
     @property
-    def sim_app(self):
+    def sim_app(self) -> "SimulationApp":
+        """Get the simulation app instance.
+
+        Returns
+        -------
+            The SimulationApp instance.
+
+        """
         return self._sim_app
 
     def create_sim_app(self, headless: bool) -> "SimulationApp":
+        """Create and initialize the SimulationApp.
+
+        Args:
+        ----
+            headless: Whether to run in headless mode without GUI.
+
+        Returns:
+        -------
+            The initialized SimulationApp instance.
+
+        """
         from isaacsim import SimulationApp
 
         sim_app = SimulationApp({"headless": headless})
@@ -32,17 +61,27 @@ class IcarSDGSimulation:
         return sim_app
 
     def open_stage(self, stage_name: str) -> None:
+        """Open a USD stage file by name.
+
+        Args:
+        ----
+            stage_name: Name of the stage to open (without extension).
+
+        Raises:
+        ------
+            FileNotFoundError: If no stage is found or multiple candidates exist.
+            AttributeError: If the stage cannot be opened.
+
+        """
         import isaacsim.core.utils.stage as stage_utils
 
         stage_paths = list(ASSETS_PATH.glob(f"{stage_name}/{stage_name}.usd*"))
 
         if not stage_paths:
-            raise FileNotFoundError(f"Stage path does not exist")
+            raise FileNotFoundError("Stage path does not exist")
 
         if len(stage_paths) > 1:
-            raise FileNotFoundError(
-                f"Found more than one candidate to open stage {stage_name}"
-            )
+            raise FileNotFoundError(f"Found more than one candidate to open stage {stage_name}")
 
         if not stage_utils.open_stage(str(stage_paths[0])):
             raise AttributeError(f"Could not open stage at path: {stage_paths[0]}")
@@ -52,9 +91,18 @@ class IcarSDGSimulation:
     def run(
         self,
         count: int,
-        capture_delegate: Callable[[], None] = None,
-        randomization_delegate: Callable[[], None] = None,
-    ):
+        capture_delegate: Callable[[], None] | None = None,
+        randomization_delegate: Callable[[], None] | None = None,
+    ) -> None:
+        """Run the simulation for the specified number of frames.
+
+        Args:
+        ----
+            count: Number of simulation frames to run.
+            capture_delegate: Optional callback to capture data each frame.
+            randomization_delegate: Optional callback to randomize the scene each frame.
+
+        """
         for frame_number in range(count):
             carb.log_error(f"Simulation step {frame_number + 1}/{count}")
             if randomization_delegate:
@@ -65,7 +113,8 @@ class IcarSDGSimulation:
             if capture_delegate:
                 capture_delegate()
 
-    def close(self):
+    def close(self) -> None:
+        """Close the simulation app and clean up resources."""
         self.sim_app.close()
 
 
@@ -108,13 +157,12 @@ if __name__ == "__main__":
     simulation.open_stage(args.environment)
 
     # Get table prim path to be used as look at target for the camera
-    import isaacsim.core.utils.prims as prims_utils
 
     FOCUS_PRIM_PATH = "/Replicator/Cube_Xform/Cube"
 
+    import omni.replicator.core as rep
     from randomizers import base_randomizer, camera_randomizer, robot_randomizer
     from writers.base_writer import BaseWriter
-    import omni.replicator.core as rep
 
     # Disable capture on play and async rendering
     carb.settings.get_settings().set("/omni/replicator/captureOnPlay", False)
@@ -158,10 +206,16 @@ if __name__ == "__main__":
 
     # MARK: Step
 
-    def step(writers) -> None:
+    def step(writers: list[Any]) -> None:
+        """Run a complete simulation step with data capture.
+
+        Args:
+        ----
+            writers: List of writer instances to schedule for data capture.
+
+        """
         import omni.replicator.core as rep
 
-        """Runs a complete step"""
         for writer in writers:
             writer.schedule_write()
         # Call step, this will make the writer receive the payloads
@@ -174,9 +228,7 @@ if __name__ == "__main__":
     )
 
     if args.keepalive:
-        carb.log_info(
-            "Keepalive mode enabled - simulation will run indefinitely. Press Ctrl+C to stop."
-        )
+        carb.log_info("Keepalive mode enabled - simulation will run indefinitely. Press Ctrl+C to stop.")
         try:
             while True:
                 simulation.sim_app.update()

@@ -4,12 +4,12 @@
 """Runner script for Isaac Sim."""
 
 import argparse
-import argcomplete
 import subprocess
 import sys
-
 from argparse import RawTextHelpFormatter
 from pathlib import Path
+
+import argcomplete
 
 HOST_REPO_DIR = Path(__file__).parent
 HOST_DOCKER_DIR = HOST_REPO_DIR / "docker"
@@ -18,29 +18,60 @@ HOST_CONFIG_DIR = HOST_REPO_DIR / "config"
 SIM_SERVICE_NAME = "icar_workshop_isaac"
 
 
-def get_available_configs():
-    """Get list of available YAML config files in the config directory."""
+def get_available_configs() -> list[str]:
+    """Get list of available YAML config files in the config directory.
+
+    Returns
+    -------
+        List of config file names without extensions.
+
+    """
     if not HOST_CONFIG_DIR.exists():
         return []
     return [f.stem for f in HOST_CONFIG_DIR.glob("*.yaml")]
 
 
-def run_cmd(cmd, cwd=None):
+def run_cmd(cmd: str, cwd: Path | None = None) -> int:
+    """Run a shell command and handle keyboard interrupts gracefully.
+
+    Args:
+    ----
+        cmd: The shell command to execute.
+        cwd: The working directory for the command.
+
+    Returns:
+    -------
+        The return code of the command.
+
+    """
     try:
         return subprocess.call(cmd, cwd=cwd, shell=True)
     except KeyboardInterrupt:
         sys.exit(0)
 
 
-def run_compose(service_name: str, env_vars=None):
-    env_vars = " ".join(env_vars) if env_vars else ""
+def run_compose(service_name: str, env_vars: list[str] | None = None) -> int:
+    """Run docker compose with the specified service and environment variables.
+
+    Args:
+    ----
+        service_name: Name of the docker compose service to run.
+        env_vars: List of environment variable assignments.
+
+    Returns:
+    -------
+        The return code of the docker compose command.
+
+    """
+    env_vars_str = " ".join(env_vars) if env_vars else ""
     compose_args = "--abort-on-container-exit --remove-orphans"
-    print(env_vars)
-    cmd = f"{env_vars} docker compose up {service_name} {compose_args}"
+    print(env_vars_str)
+    cmd = f"{env_vars_str} docker compose up {service_name} {compose_args}"
     return run_cmd(cmd, HOST_DOCKER_DIR)
 
 
-def main():
+def main() -> None:
+    """Main entry point for the icar_sim command-line tool."""
     parser = argparse.ArgumentParser(
         description="""
 description:
@@ -62,9 +93,7 @@ examples:
     run_parser.set_defaults(run=True)
 
     # Run the Standard Simulation
-    run_parser.add_argument(
-        "--headless", action="store_true", help="Run in headless mode."
-    )
+    run_parser.add_argument("--headless", action="store_true", help="Run in headless mode.")
     run_parser.add_argument(
         "--build",
         action="store_true",
@@ -84,12 +113,8 @@ examples:
         required=True,
         help="Number of captures to take.",
     )
-    run_parser.add_argument(
-        "--keepalive", action="store_true", help="Keep the simulation running after completion."
-    )
-    run_parser.add_argument(
-        "--cosmos", action="store_true", help="Attach CosmosWriter for additional data output."
-    )
+    run_parser.add_argument("--keepalive", action="store_true", help="Keep the simulation running after completion.")
+    run_parser.add_argument("--cosmos", action="store_true", help="Attach CosmosWriter for additional data output.")
     run_parser.add_argument(
         "--config",
         type=str,
@@ -108,7 +133,7 @@ examples:
         # Set dummy config values for build
         env_vars_build = [
             "CONFIG_FILE=sample_config.yaml",
-            f"HOST_CONFIG_PATH={str(HOST_CONFIG_DIR / 'sample_config.yaml')}",
+            f"HOST_CONFIG_PATH={HOST_CONFIG_DIR / 'sample_config.yaml'!s}",
         ]
         env_vars_str = " ".join(env_vars_build)
         cmd = f"{env_vars_str} docker compose build {SIM_SERVICE_NAME}"
@@ -123,7 +148,7 @@ examples:
         output_dir.mkdir(parents=True, exist_ok=True)
 
         env_vars = [
-            f"OUTPUT_PATH={str(output_dir)}",
+            f"OUTPUT_PATH={output_dir!s}",
             f"COUNT={args.count}",
             "ENTRYPOINT=entrypoint.sh",
             f"HEADLESS={'true' if args.headless else 'false'}",
@@ -134,7 +159,7 @@ examples:
         # Add config file (defaults to sample_config)
         config_file = HOST_CONFIG_DIR / f"{args.config}.yaml"
         env_vars.append(f"CONFIG_FILE={config_file.name}")
-        env_vars.append(f"HOST_CONFIG_PATH={str(config_file.absolute())}")
+        env_vars.append(f"HOST_CONFIG_PATH={config_file.absolute()!s}")
         print(f"Using config file: {config_file.name}")
 
         run_cmd("xhost +local:docker")

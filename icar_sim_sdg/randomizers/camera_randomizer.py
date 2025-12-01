@@ -1,10 +1,12 @@
-from .utils import create_camera, get_camera_rp
+from typing import Sequence
+
+import carb
+import isaacsim.core.utils.prims as prims_utils
 import numpy as np
 from pxr import Gf, Usd, UsdGeom
-import isaacsim.core.utils.prims as prims_utils
-from typing import Sequence
 from randomizers.utils import get_config
-import carb
+
+from .utils import create_camera, get_camera_rp
 
 DEFAULT_CAMERA_POSITION = (0, 0, 1)
 DEFAULT_CAMERA_ROTATION = (0, 0, 0)  # in degrees
@@ -12,8 +14,10 @@ DEFAULT_CAMERA_RESOLUTION = (640, 480)
 
 
 class CameraRandomizer:
+    """Randomizer for camera position and orientation in the scene."""
 
-    def __init__(self):
+    def __init__(self) -> None:
+        """Initialize the camera randomizer with configuration and camera setup."""
         self.config = get_config("camera_randomizer")
         self.camera, camera_prim_path = create_camera(
             self.config.get("position", DEFAULT_CAMERA_POSITION),
@@ -23,9 +27,7 @@ class CameraRandomizer:
         self.camera_rp = get_camera_rp(camera_prim_path, camera_resolution)
         # We don't want to move the camera but its parent transform
         camera_prim = prims_utils.get_prim_at_path(camera_prim_path)
-        self.camera_xform = UsdGeom.XformCommonAPI(
-            prims_utils.get_prim_parent(camera_prim)
-        )
+        self.camera_xform = UsdGeom.XformCommonAPI(prims_utils.get_prim_parent(camera_prim))
         constraints = self.config.get("pose_constraints", {})
         self.look_at_pos = constraints.get("look_at", [0.0, 0.0, 0.0])
         # Room boundaries for camera position constraints
@@ -39,36 +41,35 @@ class CameraRandomizer:
         }
 
         # Spherical coordinate ranges for camera positioning
-        self.distance_to_target_range = self.config.get(
-            "camera_distance", [1.0, 4.5]
-        )  # in meters
-        self.azimuth_range = self.config.get(
-            "camera_azimuth", [0.0, 360.0]
-        )  # in degrees
-        self.altitude_range = self.config.get(
-            "camera_altitude", [0.0, 60.0]
-        )  # in degrees
+        self.distance_to_target_range = self.config.get("camera_distance", [1.0, 4.5])  # in meters
+        self.azimuth_range = self.config.get("camera_azimuth", [0.0, 360.0])  # in degrees
+        self.altitude_range = self.config.get("camera_altitude", [0.0, 60.0])  # in degrees
         self.max_sampling_attempts = 5  # Max attempts to find valid position
 
-    def randomize(self):
+    def randomize(self) -> None:
+        """Execute camera randomization by updating its pose."""
         self.update_camera_pose()
 
     def update_camera_pose(
         self,
-    ):
+    ) -> None:
+        """Update camera pose to look at the target from a random position.
+
+        Sets the camera transform with a random position and orientation facing the target.
+        """
         new_camera_pos, new_camera_rot = self._get_camera_pose_towards_target()
         self.camera_xform.SetTranslate(new_camera_pos)
-        self.camera_xform.SetRotate(
-            new_camera_rot, UsdGeom.XformCommonAPI.RotationOrderXYZ
-        )
+        self.camera_xform.SetRotate(new_camera_rot, UsdGeom.XformCommonAPI.RotationOrderXYZ)
 
     def _get_camera_pose_towards_target(
         self,
-    ) -> tuple[float, float, float]:
+    ) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
         """Calculate camera orientation (roll, pitch, yaw) to look at the target position.
 
-        Returns:
-            tuple[float, float, float]: (x, y, z) position and (roll, pitch, yaw) orientation in degrees
+        Returns
+        -------
+            A tuple containing camera position (x, y, z) and orientation (roll, pitch, yaw) in degrees.
+
         """
         camera_pos = self._get_random_camera_pos()
 
@@ -88,18 +89,16 @@ class CameraRandomizer:
     def _get_random_camera_pos(self) -> tuple[float, float, float]:
         """Generate a random camera position using spherical coordinates with room boundary constraints.
 
-        Returns:
+        Returns
+        -------
             tuple[float, float, float]: (x, y, z) position in world coordinates
+
         """
         for attempt in range(self.max_sampling_attempts):
             # Sample spherical coordinates
-            distance = np.random.uniform(
-                self.distance_to_target_range[0], self.distance_to_target_range[1]
-            )
+            distance = np.random.uniform(self.distance_to_target_range[0], self.distance_to_target_range[1])
             azimuth = np.random.uniform(self.azimuth_range[0], self.azimuth_range[1])
-            elevation = np.random.uniform(
-                self.altitude_range[0], self.altitude_range[1]
-            )
+            elevation = np.random.uniform(self.altitude_range[0], self.altitude_range[1])
 
             # Convert spherical to Cartesian coordinates
             # Azimuth is the angle in XY plane from +X axis
@@ -108,12 +107,8 @@ class CameraRandomizer:
             elevation_rad = np.radians(elevation)
 
             # Calculate position relative to target
-            x = self.look_at_pos[0] + distance * np.cos(elevation_rad) * np.cos(
-                azimuth_rad
-            )
-            y = self.look_at_pos[1] + distance * np.cos(elevation_rad) * np.sin(
-                azimuth_rad
-            )
+            x = self.look_at_pos[0] + distance * np.cos(elevation_rad) * np.cos(azimuth_rad)
+            y = self.look_at_pos[1] + distance * np.cos(elevation_rad) * np.sin(azimuth_rad)
             z = self.look_at_pos[2] + distance * np.sin(elevation_rad)
 
             # Check if position is within room bounds
@@ -128,9 +123,7 @@ class CameraRandomizer:
                 )
                 return (x, y, z)
 
-        carb.log_warn(
-            f"Could not find valid position within {self.max_sampling_attempts} attempts."
-        )
+        carb.log_warn(f"Could not find valid position within {self.max_sampling_attempts} attempts.")
         x = np.clip(x, self.room_dimensions["x_min"], self.room_dimensions["x_max"])
         y = np.clip(y, self.room_dimensions["y_min"], self.room_dimensions["y_max"])
         z = np.clip(z, self.room_dimensions["z_min"], self.room_dimensions["z_max"])

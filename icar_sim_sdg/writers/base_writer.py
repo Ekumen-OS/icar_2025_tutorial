@@ -1,10 +1,27 @@
-import carb
-import omni.replicator.core as rep
+from typing import Any
+
 from omni.replicator.core.scripts.writers_default.basicwriter import BasicWriter
 
+
 class BaseWriter(BasicWriter):
-    def __init__(self, output_dir: str):
+    """Basic writer for RGB data capture."""
+
+    def __init__(self, output_dir: str) -> None:
+        """Initialize the base writer.
+
+        Args:
+        ----
+            output_dir: Directory path where output files will be written.
+
+        """
         super().__init__(output_dir=output_dir, rgb=True)
 
-    def write(self, data):
+    def write(self, data: dict[str, Any]) -> None:
+        """Write the captured data to disk.
+
+        Args:
+        ----
+            data: Dictionary containing the captured data to write.
+
+        """
         super().write(data)
