@@ -48,7 +48,7 @@ class CameraRandomizer:
 
     def __init__(self) -> None:
         """Initialize the camera randomizer with configuration and camera setup."""
-        self.config = get_config("camera_randomizer")
+        self.config = get_config("camera")
         self.camera, camera_prim_path = create_camera(
             self.config.get("position", DEFAULT_CAMERA_POSITION),
             self.config.get("rotation", DEFAULT_CAMERA_ROTATION),

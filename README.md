@@ -174,8 +174,6 @@ To create a custom randomizer:
 3. Implement the `randomize()` method
 4. Register it in `entrypoint.py`
 
-See [docs/custom_randomizers.md](docs/custom_randomizers.md) for detailed instructions.
-
 ## 🤝 Contributing
 
 We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
@@ -188,4 +186,3 @@ This project is licensed under the BSD 3-Clause License - see the [LICENSE](LICE
 
 - **Issues**: [GitHub Issues](https://github.com/ekumenlabs/icar_2025_tutorial/issues)
 - **Discussions**: [GitHub Discussions](https://github.com/ekumenlabs/icar_2025_tutorial/discussions)
-- **Documentation**: [docs/](docs/)

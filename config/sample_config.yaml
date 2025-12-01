@@ -10,8 +10,8 @@ camera:
     x_max: 4.0
     y_min: -4.0
     y_max: 4.0
-    z_min: 0.0
-    z_max: 2.0
+    z_min: 0.1
+    z_max: 1.5
     camera_distance: [1.0, 4.5]
     camera_altitude: [0.0, 60.0]
     camera_azimuth: [0.0, 360.0]
