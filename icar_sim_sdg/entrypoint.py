@@ -101,13 +101,17 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
 
-
     simulation = IcarSDGSimulation(headless=args.headless)
     simulation.open_stage(args.environment)
 
     from randomizers import base_randomizer
     from writers.base_writer import BaseWriter
     import omni.replicator.core as rep
+
+    # Disable capture on play and async rendering
+    carb.settings.get_settings().set("/omni/replicator/captureOnPlay", False)
+    carb.settings.get_settings().set("/omni/replicator/asyncRendering", False)
+    carb.settings.get_settings().set("/app/asyncRendering", False)
 
     randomizer = base_randomizer.Randomizer()
 
@@ -151,13 +155,15 @@ if __name__ == "__main__":
         capture_delegate=lambda: step(writers),
         randomization_delegate=randomizer.randomize,
     )
-    
+
     if args.keepalive:
-        carb.log_info("Keepalive mode enabled - simulation will run indefinitely. Press Ctrl+C to stop.")
+        carb.log_info(
+            "Keepalive mode enabled - simulation will run indefinitely. Press Ctrl+C to stop."
+        )
         try:
             while True:
                 simulation.sim_app.update()
         except KeyboardInterrupt:
             carb.log_info("Simulation stopped by user.")
-    
+
     simulation.close()

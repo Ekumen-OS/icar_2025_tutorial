@@ -1,0 +1,490 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Front = {
+                double3 position = (5.000000111758711, 0, 0)
+                double radius = 5
+            }
+            dictionary Perspective = {
+                double3 position = (0.27796167908466585, 2.7552992777660767, 2.2643196395203247)
+                double3 target = (-0.16912255557947153, -0.21467362234981824, 0.21034710616020602)
+            }
+            dictionary Right = {
+                double3 position = (0, -5.000000111758711, 0)
+                double radius = 5
+            }
+            dictionary Top = {
+                double3 position = (0, 0, 5.000000111758711)
+                double radius = 5
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+        dictionary omni_layer = {
+            string authoring_layer = "./robot_no_physics.usda"
+            dictionary locked = {
+            }
+            dictionary muteness = {
+            }
+        }
+        dictionary renderSettings = {
+            bool "rtx:reflections:enabled" = 0
+            bool "rtx:translucency:enabled" = 0
+        }
+    }
+    defaultPrim = "World"
+    endTimeCode = 1000000
+    metersPerUnit = 0.9999999776482582
+    startTimeCode = 0
+    timeCodesPerSecond = 60
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def "ur10e" (
+        delete apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysxCookedDataAPI:convexHull", "PhysxCookedDataAPI:convexDecomposition", "PhysxCookedDataAPI:triangleMesh", "PhysxCookedDataAPI:clothConstaint"]
+        prepend payload = @../ur10e.usd@
+    )
+    {
+        string isaac:namespace (
+            displayName = "Namespace"
+            doc = "Namespace of the prim in Isaac Sim"
+        )
+        quatd xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (-0.6387116558341694, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        over "Robotiq_2F_140_physics_edit" (
+            delete apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysxCookedDataAPI:convexHull", "PhysxCookedDataAPI:convexDecomposition", "PhysxCookedDataAPI:triangleMesh", "PhysxCookedDataAPI:clothConstaint"]
+        )
+        {
+            over "left_outer_knuckle" (
+                delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysicsMassAPI"]
+            )
+            {
+                quatd xformOp:orient = (0.7108892754721596, -0.663837947773355, 0.15197441436704737, -0.17566842201295435)
+                double3 xformOp:translate = (-0.6627682654498122, 0.4260961836984234, 0.21333793540975707)
+            }
+
+            over "left_outer_finger" (
+                delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysicsMassAPI"]
+            )
+            {
+                quatd xformOp:orient = (0.7107994305236542, -0.663915502493998, 0.15163504897162577, -0.1760317784911687)
+                double3 xformOp:translate = (-0.6628172604678175, 0.42611585323119927, 0.21340028186819213)
+            }
+
+            over "left_inner_finger" (
+                delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysxContactReportAPI", "PhysicsMassAPI"]
+            )
+            {
+                quatd xformOp:orient = (0.6187448748557653, -0.34965825218639385, 0.5843938532037949, 0.391634665032733)
+                double3 xformOp:translate = (-0.657688578808119, 0.42389178041721154, 0.20892817517301696)
+
+                over "Fingertip_01" (
+                    delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+                )
+                {
+                }
+
+                over "Finger4_01" (
+                    delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+                )
+                {
+                }
+            }
+
+            over "left_inner_knuckle" (
+                delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysicsMassAPI"]
+            )
+            {
+                quatd xformOp:orient = (0.7108292406310531, -0.6638897802098583, 0.1517477467421028, -0.17591126102521465)
+                double3 xformOp:translate = (-0.6630039720175764, 0.42627505723739434, 0.2126015796282019)
+            }
+
+            over "right_outer_knuckle" (
+                delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysicsMassAPI"]
+            )
+            {
+                quatd xformOp:orient = (-0.17491257300223406, 0.15090071094456595, 0.7165555834622349, -0.6581661363601586)
+                double3 xformOp:translate = (-0.6593344418643019, 0.42436088387275506, 0.2133703007318701)
+            }
+
+            over "right_outer_finger" (
+                delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysicsMassAPI"]
+            )
+            {
+                quatd xformOp:orient = (-0.17527135137032793, 0.15051013500231888, 0.7166377225758706, -0.658070685589073)
+                double3 xformOp:translate = (-0.659284403765013, 0.42433039609695244, 0.2134347631551947)
+            }
+
+            over "right_inner_finger" (
+                delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysicsMassAPI"]
+            )
+            {
+                quatd xformOp:orient = (0.6223180568394834, -0.35501435829498895, 0.5811555977552415, 0.3859316166546539)
+                double3 xformOp:translate = (-0.6646278111575148, 0.42739954356456566, 0.20885048051855223)
+
+                over "Finger4_01" (
+                    delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+                )
+                {
+                }
+
+                over "Fingertip_01" (
+                    delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+                )
+                {
+                }
+            }
+
+            over "right_inner_knuckle" (
+                delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysicsMassAPI"]
+            )
+            {
+                quatd xformOp:orient = (-0.17514108933667485, 0.15065189132969595, 0.7166079660628514, -0.6581053330888694)
+                double3 xformOp:translate = (-0.6590570418475172, 0.42428634081388283, 0.2125664128877844)
+            }
+
+            over "robotiq_base_link" (
+                delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI"]
+            )
+            {
+                quatd xformOp:orient = (-0.025750381475129886, 0.8508755900795386, 0.5240554698521819, 0.026711656232652512)
+                double3 xformOp:translate = (-0.6611092893717787, 0.42536072943712044, 0.2120885922529425)
+
+                over "_F_Body_01" (
+                    delete apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+                )
+                {
+                }
+            }
+
+            over "left_inner_knuckle_joint" (
+                active = false
+            )
+            {
+                float physics:lowerLimit = -inf
+                float physics:upperLimit = inf
+            }
+
+            over "right_inner_knuckle_joint" (
+                active = false
+            )
+            {
+                float physics:lowerLimit = -inf
+                float physics:upperLimit = inf
+            }
+
+            over "finger_joint" (
+                active = false
+            )
+            {
+                float physics:lowerLimit = 0
+                float physics:upperLimit = 45
+                float state:angular:physics:position = 1.8947474
+                float state:angular:physics:velocity = 0
+            }
+
+            over "right_outer_knuckle_joint" (
+                active = false
+            )
+            {
+                float state:angular:physics:position = 2.0814724
+                float state:angular:physics:velocity = 0
+            }
+
+            over "left_outer_finger_joint" (
+                active = false
+            )
+            {
+                float physics:lowerLimit = 0
+                float physics:upperLimit = 180
+                float state:angular:physics:position = -0.05858881
+                float state:angular:physics:velocity = 0
+            }
+
+            over "right_outer_finger_joint" (
+                active = false
+            )
+            {
+                float physics:lowerLimit = 0
+                float physics:upperLimit = 180
+                float state:angular:physics:position = -0.062473353
+                float state:angular:physics:velocity = 0
+            }
+
+            over "left_inner_finger_joint" (
+                active = false
+            )
+            {
+                float physics:lowerLimit = -inf
+                float physics:upperLimit = inf
+                float state:angular:physics:position = -2.4828067
+                float state:angular:physics:velocity = 0
+            }
+
+            over "right_inner_finger_joint" (
+                active = false
+            )
+            {
+                float state:angular:physics:position = -2.6675832
+                float state:angular:physics:velocity = 0
+            }
+
+            over "left_inner_finger_pad_joint" (
+                active = false
+            )
+            {
+                float physics:lowerLimit = -45
+                float physics:upperLimit = 45
+                float state:angular:physics:position = 2.4633698
+                float state:angular:physics:velocity = 0
+            }
+
+            over "right_inner_finger_pad_joint" (
+                active = false
+            )
+            {
+                float state:angular:physics:position = 2.644897
+                float state:angular:physics:velocity = 0
+            }
+        }
+
+        over "base_link" (
+            delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (2.453610425945385e-8, 0, 0)
+        }
+
+        over "shoulder_link" (
+            delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            quatd xformOp:orient = (0.32556818412773036, -7.1620950089859496e-9, -4.620907804595529e-8, 0.9455185653829175)
+            double3 xformOp:translate = (2.453610425945385e-8, 1.1706929184878779e-15, 0.18069998919963837)
+        }
+
+        over "upper_arm_link" (
+            delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            quatd xformOp:orient = (0.552618779555496, -0.16387103103580333, 0.6878563000112718, 0.44114904534030236)
+            double3 xformOp:translate = (2.453610425945385e-8, 3.725290298461914e-9, 0.18069997429847717)
+        }
+
+        over "forearm_link" (
+            delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            quatd xformOp:orient = (0.006788967826929286, 0.42996856989877935, 0.5613616966678686, 0.7070742424450316)
+            double3 xformOp:translate = (0.20557158658787733, -0.16061019897460938, 0.7350879907608032)
+        }
+
+        over "wrist_1_link" (
+            delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            quatd xformOp:orient = (0.6246315710418805, -0.28817722143595287, 0.6457195865088349, 0.33141440086704954)
+            double3 xformOp:translate = (0.6729581303386403, -0.3047729730606079, 0.39191946387290955)
+        }
+
+        over "wrist_2_link" (
+            delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            quatd xformOp:orient = (0.2901179011665385, -0.3300469854234858, 0.651970274901827, -0.617928273734119)
+            double3 xformOp:translate = (0.7671826578168583, -0.37838923931121826, 0.38377058506011963)
+        }
+
+        over "wrist_3_link" (
+            delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            quatd xformOp:orient = (-0.025750381970439693, -0.5240555194976882, 0.8508755594403282, 0.026711657745130606)
+            double3 xformOp:translate = (0.7588123328475667, -0.37623685598373413, 0.2675414979457855)
+        }
+
+        over "joints" (
+            active = false
+        )
+        {
+            over "shoulder_pan_joint"
+            {
+                float drive:angular:physics:targetPosition = -38
+                float physics:lowerLimit = -360
+                float physics:upperLimit = 360
+                float state:angular:physics:position = -38.000027
+                float state:angular:physics:velocity = 0
+            }
+
+            over "shoulder_lift_joint"
+            {
+                float drive:angular:physics:targetPosition = -64.8
+                float physics:lowerLimit = -360
+                float physics:upperLimit = 360
+                float state:angular:physics:position = -64.800095
+                float state:angular:physics:velocity = 0
+            }
+
+            over "elbow_joint"
+            {
+                float drive:angular:physics:targetPosition = 101.700005
+                float physics:lowerLimit = -180
+                float physics:upperLimit = 180
+                float state:angular:physics:position = 101.699875
+                float state:angular:physics:velocity = 0
+            }
+
+            over "wrist_1_joint"
+            {
+                float drive:angular:physics:targetPosition = -123
+                float physics:lowerLimit = -360
+                float physics:upperLimit = 360
+                float state:angular:physics:position = -123.00112
+                float state:angular:physics:velocity = 0
+            }
+
+            over "wrist_2_joint"
+            {
+                float drive:angular:physics:targetPosition = -91.700005
+                float physics:lowerLimit = -360
+                float physics:upperLimit = 360
+                float state:angular:physics:position = -91.69982
+                float state:angular:physics:velocity = 0
+            }
+
+            over "wrist_3_joint"
+            {
+                float drive:angular:physics:targetPosition = -11.2
+                float physics:lowerLimit = -360
+                float physics:upperLimit = 360
+                float state:angular:physics:position = -11.200099
+                float state:angular:physics:velocity = 0
+            }
+        }
+
+        over "ee_link" (
+            delete apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysxCookedDataAPI:convexHull", "PhysxCookedDataAPI:convexDecomposition", "PhysxCookedDataAPI:triangleMesh", "PhysxCookedDataAPI:clothConstaint"]
+        )
+        {
+        }
+
+        over "Graph" (
+            active = false
+        )
+        {
+        }
+
+        over "root_joint" (
+            active = false
+            delete apiSchemas = ["PhysicsArticulationRootAPI", "PhysxArticulationAPI"]
+        )
+        {
+        }
+
+        over "wrist3_gripper_joint" (
+            active = false
+        )
+        {
+        }
+    }
+}
+
+def Xform "Environment"
+{
+    quatd xformOp:orient = (1, 0, 0, 0)
+    double3 xformOp:scale = (1, 1, 1)
+    double3 xformOp:translate = (0, 0, 0)
+    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+    def DistantLight "defaultLight" (
+        prepend apiSchemas = ["ShapingAPI"]
+    )
+    {
+        float inputs:angle = 1
+        float inputs:intensity = 3000
+        float inputs:shaping:cone:angle = 180
+        float inputs:shaping:cone:softness
+        float inputs:shaping:focus
+        color3f inputs:shaping:focusTint
+        asset inputs:shaping:ies:file
+        quatd xformOp:orient = (0.6532814824381883, 0.2705980500730985, 0.27059805007309845, 0.6532814824381882)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+}
+
+def "Render" (
+    hide_in_stage_window = true
+    no_delete = true
+)
+{
+    def "OmniverseKit"
+    {
+        def "HydraTextures" (
+            hide_in_stage_window = true
+            no_delete = true
+        )
+        {
+            def RenderProduct "omni_kit_widget_viewport_ViewportTexture_0" (
+                prepend apiSchemas = ["OmniRtxSettingsCommonAdvancedAPI_1", "OmniRtxSettingsRtAdvancedAPI_1", "OmniRtxSettingsPtAdvancedAPI_1", "OmniRtxPostColorGradingAPI_1", "OmniRtxPostChromaticAberrationAPI_1", "OmniRtxPostBloomPhysicalAPI_1", "OmniRtxPostMatteObjectAPI_1", "OmniRtxPostCompositingAPI_1", "OmniRtxPostDofAPI_1", "OmniRtxPostMotionBlurAPI_1", "OmniRtxPostTvNoiseAPI_1", "OmniRtxPostTonemapIrayReinhardAPI_1", "OmniRtxPostDebugSettingsAPI_1", "OmniRtxDebugSettingsAPI_1"]
+                hide_in_stage_window = true
+                no_delete = true
+            )
+            {
+                rel camera = </OmniverseKit_Persp>
+                token omni:rtx:background:source:texture:textureMode = "repeatMirrored"
+                token omni:rtx:background:source:type = "domeLight"
+                bool omni:rtx:dlss:frameGeneration = 0
+                bool omni:rtx:material:db:nonVisualMaterialCSV:enabled = 0
+                string omni:rtx:material:db:rtSensorNameToIdMap = "DefaultMaterial:0;AsphaltStandardMaterial:1;AsphaltWeatheredMaterial:2;VegetationGrassMaterial:3;WaterStandardMaterial:4;GlassStandardMaterial:5;FiberGlassMaterial:6;MetalAlloyMaterial:7;MetalAluminumMaterial:8;MetalAluminumOxidizedMaterial:9;PlasticStandardMaterial:10;RetroMarkingsMaterial:11;RetroSignMaterial:12;RubberStandardMaterial:13;SoilClayMaterial:14;ConcreteRoughMaterial:15;ConcreteSmoothMaterial:16;OakTreeBarkMaterial:17;FabricStandardMaterial:18;PlexiGlassStandardMaterial:19;MetalSilverMaterial:20"
+                bool omni:rtx:material:db:syncLoads = 1
+                token omni:rtx:post:dlss:execMode = "performance"
+                bool omni:rtx:post:registeredCompositing:invertColorCorrection = 1
+                bool omni:rtx:post:registeredCompositing:invertToneMap = 1
+                bool omni:rtx:pt:lightcache:cached:dontResolveConflicts = 1
+                int omni:rtx:pt:maxSamplesPerLaunch = 2073600
+                int omni:rtx:pt:mgpu:maxPixelsPerRegionExponent = 12
+                color3f omni:rtx:rt:ambientLight:color = (0.1, 0.1, 0.1)
+                bool omni:rtx:rt:demoire = 0
+                bool omni:rtx:rt:directLighting:enabled
+                bool omni:rtx:rt:ecoMode:enabled
+                bool omni:rtx:rt:lightcache:spatialCache:dontResolveConflicts = 1
+                bool omni:rtx:rt:reflections:enabled = 0
+                bool omni:rtx:rt:refractions:enabled = 0
+                bool omni:rtx:scene:hydra:materialSyncLoads = 1
+                bool omni:rtx:scene:hydra:mdlMaterialWarmup = 1
+                uint omni:rtx:viewTile:limit = 4294967295
+                rel orderedVars = </Render/Vars/LdrColor>
+                custom bool overrideClipRange = 0
+                uniform int2 resolution = (1274, 751)
+            }
+        }
+    }
+
+    def RenderSettings "OmniverseGlobalRenderSettings" (
+        prepend apiSchemas = ["OmniRtxSettingsGlobalRtAdvancedAPI_1", "OmniRtxSettingsGlobalPtAdvancedAPI_1"]
+        no_delete = true
+    )
+    {
+        rel products = </Render/OmniverseKit/HydraTextures/omni_kit_widget_viewport_ViewportTexture_0>
+    }
+
+    def "Vars"
+    {
+        def RenderVar "LdrColor" (
+            hide_in_stage_window = true
+            no_delete = true
+        )
+        {
+            uniform string sourceName = "LdrColor"
+        }
+    }
+}
+
