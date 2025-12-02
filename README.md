@@ -20,7 +20,7 @@ A tutorial project demonstrating synthetic data generation for robotics using NV
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/ekumenlabs/icar_2025_tutorial.git
+   git clone https://github.com/Ekumen-OS/icar_2025_tutorial.git
    cd icar_2025_tutorial
    ```
 
@@ -184,5 +184,5 @@ This project is licensed under the BSD 3-Clause License - see the [LICENSE](LICE
 
 ## 📬 Contact & Support
 
-- **Issues**: [GitHub Issues](https://github.com/ekumenlabs/icar_2025_tutorial/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/ekumenlabs/icar_2025_tutorial/discussions)
+- **Issues**: [GitHub Issues](https://github.com/Ekumen-OS/icar_2025_tutorial/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/Ekumen-OS/icar_2025_tutorial/discussions)
