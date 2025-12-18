@@ -28,22 +28,31 @@
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+import numpy as np
+import omni
 import omni.replicator.core as rep
+from omni.replicator.core.functional.get import light as f_light
+from omni.replicator.core.functional.modify import attribute as f_attribute
+from pxr import Gf
 from randomizers.utils import get_config
 
 
 class LightsRandomizer:
-    """Randomizer for robot animation and pose."""
+    """Randomizer for scene lighting attributes."""
 
-    def __init__(self) -> None:
-        """Initialize the lights randomizer with animation and pose randomization."""
+    def __init__(self, randomize_all_frames: bool = True) -> None:
+        """Initialize the lights randomizer with lighting configuration.
+
+        Args:
+        ----
+            randomize_all_frames: If True, randomizes light attributes on every trigger.
+                If False, randomizes light attributes once during initialization.
+
+        """
         lights_config = get_config("lights")
 
         if lights_config.get("enable_lights_randomization", False) is False:
             return
-
-        # Get spawned lights
-        self.lights = rep.get.light()
 
         # Configuration parameters
         self.enable_color_temperature = lights_config.get("enable_color_temperature", True)
@@ -52,14 +61,31 @@ class LightsRandomizer:
         self.min_exposure = lights_config.get("min_exposure", 0.0)
         self.max_exposure = lights_config.get("max_exposure", 0.5)
 
-        def randomize_lights() -> None:
-            """Randomize lights attributes."""
-            with self.lights:
-                rep.modify.attribute("inputs:color", rep.distribution.uniform(self.min_color, self.max_color))
-                rep.modify.attribute("inputs:enableColorTemperature", self.enable_color_temperature)
-                rep.modify.attribute("inputs:exposure", rep.distribution.uniform(self.min_exposure, self.max_exposure))
+        if randomize_all_frames:
+            # Get spawned lights
+            self.lights = rep.get.light()
 
-        rep.randomizer.register(randomize_lights)
+            def randomize_lights() -> None:
+                """Randomize lights attributes."""
+                with self.lights:
+                    rep.modify.attribute("inputs:color", rep.distribution.uniform(self.min_color, self.max_color))
+                    rep.modify.attribute("inputs:enableColorTemperature", self.enable_color_temperature)
+                    rep.modify.attribute(
+                        "inputs:exposure", rep.distribution.uniform(self.min_exposure, self.max_exposure)
+                    )
 
-        with rep.trigger.on_frame():
-            randomize_lights()
+            rep.randomizer.register(randomize_lights)
+
+            with rep.trigger.on_frame():
+                randomize_lights()
+        else:
+            stage = omni.usd.get_context().get_stage()
+            lights = f_light(stage=stage)
+            for light in lights:
+                f_attribute(
+                    light, "inputs:color", Gf.Vec3f(*np.random.uniform(low=self.min_color, high=self.max_color))
+                )
+                f_attribute(light, "inputs:enableColorTemperature", self.enable_color_temperature)
+                f_attribute(
+                    light, "inputs:exposure", float(np.random.uniform(low=self.min_exposure, high=self.max_exposure))
+                )

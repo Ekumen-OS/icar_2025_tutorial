@@ -30,27 +30,61 @@
 
 import pathlib
 
+import numpy as np
 import omni.replicator.core as rep
+import omni.timeline
+from omni.replicator.core.functional.create import reference as f_reference
 
 ROBOT_PATH = pathlib.Path(__file__).parent.parent.parent / "assets" / "ur10e" / "pick_animation" / "playback.usda"
+FIRST_MOVING_FRAME = 80
 NUM_FRAMES = 642  # Animation frames
 
 
 class RobotRandomizer:
     """Randomizer for robot animation and pose."""
 
-    def __init__(self) -> None:
-        """Initialize the robot randomizer with animation and pose randomization."""
-        # Spawn robot pick animation
-        self.robot = rep.create.from_usd(str(ROBOT_PATH), semantics={"class": "robot"})
+    def __init__(self, randomize_all_frames: bool = True) -> None:
+        """Initialize the robot randomizer with animation and pose randomization.
 
-        def randomize_robot_pose() -> None:
-            """Randomize robot animation frame and rotation."""
-            with self.robot:
-                rep.modify.timeline(rep.distribution.uniform(lower=0, upper=NUM_FRAMES), modify_type="frame")
-                rep.modify.pose(rotation_z=rep.distribution.uniform(0.0, 360.0))
+        Args:
+        ----
+            randomize_all_frames: If True, randomizes animation frame and rotation on every trigger.
+                If False, incrementally advances through animation frames.
 
-        rep.randomizer.register(randomize_robot_pose)
+        """
+        self.randomize_all_frames = randomize_all_frames
+        self.timeline_iface = omni.timeline.acquire_timeline_interface()
+        self.current_frame = FIRST_MOVING_FRAME
 
-        with rep.trigger.on_frame():
-            randomize_robot_pose()
+        if self.randomize_all_frames:
+            # Spawn robot pick animation
+            self.robot = rep.create.from_usd(str(ROBOT_PATH), semantics={"class": "robot"})
+
+            def randomize_robot_pose() -> None:
+                """Randomize robot animation frame and rotation."""
+                with self.robot:
+                    rep.modify.timeline(rep.distribution.uniform(lower=0, upper=NUM_FRAMES), modify_type="frame")
+                    rep.modify.pose(rotation_z=rep.distribution.uniform(0.0, 360.0))
+
+            rep.randomizer.register(randomize_robot_pose)
+
+            with rep.trigger.on_frame():
+                randomize_robot_pose()
+        else:
+            random_rotation = np.random.uniform(0.0, 360.0)
+            f_reference(
+                usd_path=str(ROBOT_PATH),
+                position=(0, 0, 0),
+                rotation=(0, 0, random_rotation),
+                semantics={"class": "robot"},
+            )
+
+    def randomize(self) -> None:
+        """Apply randomization to the robot."""
+        if self.randomize_all_frames:
+            return
+        fps = float(self.timeline_iface.get_time_codes_per_seconds())
+        self.timeline_iface.set_current_time(self.current_frame / fps)
+        self.current_frame += 1
+        if self.current_frame >= NUM_FRAMES:
+            self.current_frame = FIRST_MOVING_FRAME

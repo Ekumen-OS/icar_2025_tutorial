@@ -197,10 +197,10 @@ if __name__ == "__main__":
 
     randomizer = base_randomizer.Randomizer()
 
-    cam_randomizer = camera_randomizer.CameraRandomizer()
-    robot_anim_randomizer = robot_randomizer.RobotRandomizer()
-    scene_props_randomizer = props_randomizer.PropsRandomizer()
-    scene_lights_randomizer = lights_randomizer.LightsRandomizer()
+    cam_randomizer = camera_randomizer.CameraRandomizer(randomize_all_frames=not args.cosmos)
+    robot_anim_randomizer = robot_randomizer.RobotRandomizer(randomize_all_frames=not args.cosmos)
+    scene_props_randomizer = props_randomizer.PropsRandomizer(randomize_all_frames=not args.cosmos)
+    scene_lights_randomizer = lights_randomizer.LightsRandomizer(randomize_all_frames=not args.cosmos)
 
     randomizer.add_randomizer(cam_randomizer)
     randomizer.add_randomizer(robot_anim_randomizer)

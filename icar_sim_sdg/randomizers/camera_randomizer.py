@@ -46,8 +46,17 @@ DEFAULT_CAMERA_RESOLUTION = (640, 480)
 class CameraRandomizer:
     """Randomizer for camera position and orientation in the scene."""
 
-    def __init__(self) -> None:
-        """Initialize the camera randomizer with configuration and camera setup."""
+    def __init__(self, randomize_all_frames: bool = True) -> None:
+        """Initialize the camera randomizer with configuration and camera setup.
+
+        Args:
+        ----
+            randomize_all_frames: If True, randomizes camera pose on every trigger.
+                If False, randomizes camera pose once during initialization.
+
+        """
+        self.randomize_all_frames = randomize_all_frames
+
         self.config = get_config("camera")
         self.camera, camera_prim_path = create_camera(
             self.config.get("position", DEFAULT_CAMERA_POSITION),
@@ -76,9 +85,13 @@ class CameraRandomizer:
         self.altitude_range = self.config.get("camera_altitude", [0.0, 60.0])  # in degrees
         self.max_sampling_attempts = 5  # Max attempts to find valid position
 
+        if not self.randomize_all_frames:
+            self.update_camera_pose()
+
     def randomize(self) -> None:
         """Execute camera randomization by updating its pose."""
-        self.update_camera_pose()
+        if self.randomize_all_frames:
+            self.update_camera_pose()
 
     def update_camera_pose(
         self,

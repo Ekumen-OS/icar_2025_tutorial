@@ -30,7 +30,11 @@
 
 import pathlib
 
+import numpy as np
 import omni.replicator.core as rep
+from omni.replicator.core.functional.create import plane as f_plane
+from omni.replicator.core.functional.create import reference as f_reference
+from omni.replicator.core.functional.randomizer import scatter_2d as f_scatter_2d
 from randomizers.utils import get_config
 
 PROPS_PATH = pathlib.Path(__file__).parent.parent.parent / "assets" / "props"
@@ -39,9 +43,16 @@ PROPS_PATH = pathlib.Path(__file__).parent.parent.parent / "assets" / "props"
 class PropsRandomizer:
     """Randomizer for scattering props on a surface in the scene."""
 
-    def __init__(self) -> None:
-        """Initialize the props randomizer with configuration."""
-        self.surface = rep.create.plane(position=(0, 0, 0), scale=0.75, visible=False)
+    def __init__(self, randomize_all_frames: bool = True) -> None:
+        """Initialize the props randomizer with configuration.
+
+        Args:
+        ----
+            randomize_all_frames: If True, randomizes prop positions and rotations on every trigger.
+                If False, randomizes prop positions and rotations once during initialization.
+
+        """
+        self.randomize_all_frames = randomize_all_frames
 
         self.config = get_config("props")
         self.num_props = self.config.get("num_props", 10)
@@ -70,15 +81,23 @@ class PropsRandomizer:
         self.rotation_min, self.rotation_max = (self.rotation_range["z"][0],), (self.rotation_range["z"][1],)
         self.usds = rep.utils.get_usd_files(str(PROPS_PATH), recursive=True)
 
-        def randomize_props() -> None:
-            """Randomize prop positions and rotations."""
-            with rep.randomizer.instantiate(self.usds, size=self.num_props, semantics=[("class", "prop")]):
-                rep.randomizer.scatter_2d(
-                    check_for_collisions=True,
-                    surface_prims=self.surface,
-                )
+        if self.randomize_all_frames:
+            surface = rep.create.plane(position=(0, 0, 0), scale=0.75, visible=False)
 
-        rep.randomizer.register(randomize_props)
+            def randomize_props() -> None:
+                """Randomize prop positions and rotations."""
+                with rep.randomizer.instantiate(self.usds, size=self.num_props, semantics=[("class", "prop")]):
+                    rep.randomizer.scatter_2d(
+                        check_for_collisions=True,
+                        surface_prims=surface,
+                    )
 
-        with rep.trigger.on_frame():
-            randomize_props()
+            rep.randomizer.register(randomize_props)
+
+            with rep.trigger.on_frame():
+                randomize_props()
+        else:
+            surface = f_plane(position=(0, 0, 0), scale=0.75, visible=False)
+            random_idx = np.random.randint(0, len(self.usds) - 1, size=self.num_props)
+            props_prims = [f_reference(usd_path=self.usds[idx], semantics={"class": "prop"}) for idx in random_idx]
+            f_scatter_2d(prims=props_prims, surface_prims=surface, check_for_collisions=True)
